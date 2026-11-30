@@ -1,3 +1,43 @@
+const liveClock = document.getElementById("live-clock");
+const apkDownloadLink = liveClock?.parentElement?.querySelector('a[href$=".apk"]');
+
+if (liveClock && apkDownloadLink) {
+    async function updateApkModificationTime() {
+        try {
+            const metadataUrl = new URL(`${apkDownloadLink.href}.json`);
+            const response = await fetch(metadataUrl, { cache: "no-store" });
+            const metadata = await response.json();
+
+            if (!response.ok || !metadata.lastModified) {
+                liveClock.textContent = "Modification time unavailable";
+                return;
+            }
+
+            const modifiedAt = new Date(metadata.lastModified);
+            if (Number.isNaN(modifiedAt.getTime())) {
+                liveClock.textContent = "Modification time unavailable";
+                return;
+            }
+
+            liveClock.textContent = new Intl.DateTimeFormat(undefined, {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hourCycle: "h23"
+            }).format(modifiedAt) + `.${String(modifiedAt.getMilliseconds()).padStart(3, "0")}`;
+        } catch (error) {
+            liveClock.textContent = "Modification time unavailable";
+            console.error("Could not read APK modification time:", error);
+        }
+    }
+
+    updateApkModificationTime();
+    window.setInterval(updateApkModificationTime, 30000);
+}
+
 // active hamburger menu 
 let menuIcon = document.querySelector(".menu-icon");
 let navlist = document.querySelector(".navlist")
